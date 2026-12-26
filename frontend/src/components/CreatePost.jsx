@@ -1,0 +1,75 @@
+import { useRef, useState } from 'react';
+import { Box, Button, Card, IconButton, InputBase, Stack, Typography } from '@mui/material';
+import CameraAltOutlined from '@mui/icons-material/CameraAltOutlined';
+import Close from '@mui/icons-material/Close';
+import Send from '@mui/icons-material/Send';
+import { compressImage } from '../utils';
+
+export default function CreatePost({ onCreate, onError, inputRef }) {
+  const [text, setText] = useState('');
+  const [image, setImage] = useState('');
+  const [busy, setBusy] = useState(false);
+  const fileRef = useRef(null);
+
+  const pickImage = async (e) => {
+    const file = e.target.files[0];
+    e.target.value = ''; // allow picking the same file again
+    if (!file) return;
+    try {
+      setImage(await compressImage(file));
+    } catch (err) {
+      onError(err);
+    }
+  };
+
+  const submit = async () => {
+    setBusy(true);
+    try {
+      await onCreate({ text, image });
+      setText('');
+      setImage('');
+    } catch (err) {
+      onError(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Card sx={{ p: 2 }}>
+      <Typography variant="h6" sx={{ fontWeight: 700 }}>Create Post</Typography>
+      <InputBase
+        inputRef={inputRef}
+        multiline
+        minRows={2}
+        fullWidth
+        placeholder="What's on your mind?"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        inputProps={{ maxLength: 2000, 'aria-label': 'Post text' }}
+        sx={{ py: 1, borderBottom: 1, borderColor: 'divider' }}
+      />
+      {image && (
+        <Box sx={{ position: 'relative', mt: 1 }}>
+          <Box component="img" src={image} alt="Selected" sx={{ width: '100%', borderRadius: 2, display: 'block' }} />
+          <IconButton
+            aria-label="Remove image"
+            onClick={() => setImage('')}
+            sx={{ position: 'absolute', top: 8, right: 8, bgcolor: 'background.paper', '&:hover': { bgcolor: 'background.paper' } }}
+          >
+            <Close />
+          </IconButton>
+        </Box>
+      )}
+      <Stack direction="row" sx={{ mt: 1.5, justifyContent: 'space-between', alignItems: 'center' }}>
+        <IconButton color="primary" aria-label="Add image" onClick={() => fileRef.current.click()}>
+          <CameraAltOutlined />
+        </IconButton>
+        <input ref={fileRef} type="file" accept="image/*" hidden onChange={pickImage} />
+        <Button variant="contained" endIcon={<Send />} disabled={busy || (!text.trim() && !image)} onClick={submit}>
+          {busy ? 'Posting…' : 'Post'}
+        </Button>
+      </Stack>
+    </Card>
+  );
+}
