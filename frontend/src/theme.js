@@ -7,7 +7,7 @@ export const makeTheme = (mode) =>
       mode,
       primary: { main: '#1478f2' },
       warning: { main: '#f59e0b' },
-      background: mode === 'dark' ? { default: '#08101f', paper: '#0d1628' } : { default: '#eef2f8', paper: '#ffffff' },
+      background: mode === 'dark' ? { default: '#070d1a', paper: '#0b1322' } : { default: '#eef2f8', paper: '#ffffff' },
     },
     shape: { borderRadius: 14 },
     typography: { fontFamily: 'Roboto, system-ui, -apple-system, sans-serif', button: { textTransform: 'none', fontWeight: 600 } },

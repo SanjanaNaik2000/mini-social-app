@@ -134,18 +134,23 @@ export default function FeedPage({ session, onLogout, onToggleMode }) {
 
       <Container maxWidth="sm" sx={{ px: 1.5 }}>
         <Stack spacing={2}>
-          <TextField
-            size="small" fullWidth placeholder="Search users, posts…" value={query}
+          <Stack direction="row" spacing={1.5}>
+          <TextField fullWidth placeholder="Search users, posts…" value={query}
             onChange={(e) => setQuery(e.target.value)}
             slotProps={{
               input: { startAdornment: <InputAdornment position="start"><Search /></InputAdornment> },
               htmlInput: { 'aria-label': 'Search' },
             }}
           />
+          <IconButton color="primary" aria-label="Run search" onClick={() => setSearch(query.trim())}
+            sx={{ border: 1, width: 56, height: 56, flexShrink: 0 }}>
+            <Search />
+          </IconButton>
+          </Stack>
           <CreatePost onCreate={createPost} onError={fail} inputRef={postInput} />
           <Stack direction="row" spacing={1} sx={{ overflowX: 'auto' }}>
             {FILTERS.map(([value, label]) => (
-              <Chip key={value} label={label} color={sort === value ? 'primary' : 'default'} variant="outlined" onClick={() => setSort(value)} />
+              <Chip key={value} label={label} sx={{ height: 44, borderRadius: 999, px: 1, fontWeight: 600 }} color={sort === value ? 'primary' : 'default'} variant="outlined" onClick={() => setSort(value)} />
             ))}
           </Stack>
 
@@ -163,7 +168,8 @@ export default function FeedPage({ session, onLogout, onToggleMode }) {
         </Stack>
       </Container>
 
-      <Fab color="primary" aria-label="New post" onClick={focusComposer} sx={{ position: 'fixed', right: 20, bottom: 80 }}>
+      <Fab aria-label="New post" onClick={focusComposer}
+        sx={{ position: 'fixed', right: 20, bottom: 80, color: 'primary.main', bgcolor: 'background.paper', border: 2, borderColor: 'primary.main', '&:hover': { bgcolor: 'background.paper' } }}>
         <Add />
       </Fab>
 

@@ -41,9 +41,10 @@ export default function PostCard({ post, me, onLike, onComment }) {
   return (
     <Card sx={{ p: 2 }}>
       <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
-        <UserAvatar name={post.username} />
+        <UserAvatar name={post.username} size={56} />
         <Box>
-          <Typography sx={{ fontWeight: 700 }}>@{post.username}</Typography>
+          <Typography sx={{ fontWeight: 700, lineHeight: 1.3, textTransform: 'capitalize' }}>{post.username.replaceAll('_', ' ')}</Typography>
+          <Typography variant="body2" color="text.secondary">@{post.username}</Typography>
           <Typography variant="caption" color="text.secondary">{timeAgo(post.createdAt)}</Typography>
         </Box>
       </Stack>
@@ -62,7 +63,7 @@ export default function PostCard({ post, me, onLike, onComment }) {
         </Typography>
       )}
       <Divider sx={{ my: 1 }} />
-      <Stack direction="row" sx={{ justifyContent: 'space-around' }}>
+      <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
         <Tooltip title={likers || 'No likes yet'}>
           <Button color={liked ? 'error' : 'inherit'} aria-pressed={liked} aria-label="Like"
             startIcon={liked ? <Favorite /> : <FavoriteBorder />} onClick={() => onLike(post._id)}>
@@ -74,7 +75,7 @@ export default function PostCard({ post, me, onLike, onComment }) {
           {post.commentCount}
         </Button>
         <Button color="inherit" aria-label="Share" startIcon={<ShareOutlined />} onClick={share}>
-          {copied ? 'Copied' : ''}
+          {copied ? 'Copied' : 'Share'}
         </Button>
       </Stack>
 

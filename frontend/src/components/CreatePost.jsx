@@ -66,7 +66,7 @@ export default function CreatePost({ onCreate, onError, inputRef }) {
           <CameraAltOutlined />
         </IconButton>
         <input ref={fileRef} type="file" accept="image/*" hidden onChange={pickImage} />
-        <Button variant="contained" endIcon={<Send />} disabled={busy || (!text.trim() && !image)} onClick={submit}>
+        <Button variant="outlined" color="inherit" size="large" startIcon={<Send />} sx={{ px: 3 }} disabled={busy || (!text.trim() && !image)} onClick={submit}>
           {busy ? 'Posting…' : 'Post'}
         </Button>
       </Stack>
