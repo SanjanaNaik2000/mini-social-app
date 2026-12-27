@@ -11,6 +11,7 @@ A social feed inspired by the TaskPlanet Social page: sign up, post text and/or 
 - Instant like (optimistic update) and comment updates; liker and commenter usernames are saved
 - Cursor-based pagination, search, Most Liked / Most Commented filters
 - Dark and light mode, mobile-first layout
+- Daily rewards: +100 points for your first post and +5 when you both like and comment on a post (up to 15 posts per day)
 
 ## Database
 Only two collections: `users` and `posts` (likes and comments are embedded in each post).
@@ -39,10 +40,11 @@ npm run dev               # http://localhost:5173
 |---|---|---|---|
 | POST | /api/auth/signup | No | Create account |
 | POST | /api/auth/login | No | Log in |
+| GET | /api/auth/rewards | Yes | Get points and daily reward progress |
 | GET | /api/posts?sort=&search=&cursor= | No | Feed (8 per page) |
-| POST | /api/posts | Yes | Create post |
-| POST | /api/posts/:id/like | Yes | Like / unlike |
-| POST | /api/posts/:id/comments | Yes | Comment |
+| POST | /api/posts | Yes | Create post; returns the post and updated rewards |
+| POST | /api/posts/:id/like | Yes | Like / unlike; returns the post and updated rewards |
+| POST | /api/posts/:id/comments | Yes | Comment; returns the post and updated rewards |
 
 ## Deployment
 1. **MongoDB Atlas:** create a free cluster and a database user. Under Network Access allow `0.0.0.0/0`

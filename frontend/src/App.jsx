@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { CssBaseline, ThemeProvider } from '@mui/material';
 import { makeTheme } from './theme';
 import AuthPage from './pages/AuthPage.jsx';
@@ -17,10 +17,11 @@ export default function App() {
   const [mode, setMode] = useState(() => read('mode') || 'dark');
   const theme = useMemo(() => makeTheme(mode), [mode]);
 
-  const saveSession = (value) => {
+  const saveSession = useCallback((value) => {
     localStorage.setItem('session', JSON.stringify(value));
     setSession(value);
-  };
+  }, []);
+  const logout = useCallback(() => saveSession(null), [saveSession]);
   const toggleMode = () => {
     const next = mode === 'dark' ? 'light' : 'dark';
     localStorage.setItem('mode', JSON.stringify(next));
@@ -31,7 +32,7 @@ export default function App() {
     <ThemeProvider theme={theme}>
       <CssBaseline />
       {session ? (
-        <FeedPage session={session} onLogout={() => saveSession(null)} onToggleMode={toggleMode} />
+        <FeedPage session={session} onLogout={logout} onToggleMode={toggleMode} />
       ) : (
         <AuthPage onAuth={saveSession} />
       )}

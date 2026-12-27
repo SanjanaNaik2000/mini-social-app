@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react';
-import { Box, Button, Card, IconButton, InputBase, Stack, Typography } from '@mui/material';
+import { Alert, Box, Button, Card, IconButton, InputBase, Stack, Typography } from '@mui/material';
+import Stars from '@mui/icons-material/Stars';
 import CameraAltOutlined from '@mui/icons-material/CameraAltOutlined';
 import Close from '@mui/icons-material/Close';
 import Send from '@mui/icons-material/Send';
 import { compressImage } from '../utils';
 
-export default function CreatePost({ onCreate, onError, inputRef }) {
+export default function CreatePost({ onCreate, onError, inputRef, firstPostRewarded }) {
   const [text, setText] = useState('');
   const [image, setImage] = useState('');
   const [busy, setBusy] = useState(false);
@@ -38,6 +39,11 @@ export default function CreatePost({ onCreate, onError, inputRef }) {
   return (
     <Card sx={{ p: 2 }}>
       <Typography variant="h6" sx={{ fontWeight: 700 }}>Create Post</Typography>
+      {!firstPostRewarded && (
+        <Alert icon={<Stars />} severity="warning" sx={{ mt: 1, py: 0 }}>
+          Your first post today earns +100 points
+        </Alert>
+      )}
       <InputBase
         inputRef={inputRef}
         multiline

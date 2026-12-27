@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Alert, AppBar, BottomNavigation, BottomNavigationAction, Paper, Box, Button, Chip, CircularProgress, Container, Fab, IconButton,
-  InputAdornment, Snackbar, Stack, TextField, Toolbar, Typography, useTheme,
+  InputAdornment, Menu, MenuItem, Snackbar, Stack, TextField, Toolbar, Typography, useTheme,
 } from '@mui/material';
 import Add from '@mui/icons-material/Add';
 import DarkModeOutlined from '@mui/icons-material/DarkModeOutlined';
@@ -10,7 +10,9 @@ import Groups from '@mui/icons-material/Groups';
 import Whatshot from '@mui/icons-material/Whatshot';
 import Logout from '@mui/icons-material/Logout';
 import Search from '@mui/icons-material/Search';
+import Stars from '@mui/icons-material/Stars';
 import CreatePost from '../components/CreatePost.jsx';
+import DailyRewards from '../components/DailyRewards.jsx';
 import PostCard from '../components/PostCard.jsx';
 import UserAvatar from '../components/UserAvatar.jsx';
 import { api } from '../api';
@@ -28,9 +30,17 @@ export default function FeedPage({ session, onLogout, onToggleMode }) {
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState('');
   const [posts, setPosts] = useState([]);
+  const [rewards, setRewards] = useState({
+    points: 50,
+    firstPostRewarded: false,
+    completedPosts: 0,
+    engagementLimit: 15,
+    pointsRemaining: 175,
+  });
   const [cursor, setCursor] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [accountAnchor, setAccountAnchor] = useState(null);
   const postInput = useRef(null);
   const requestId = useRef(0); // ignores responses from an outdated filter or search
 
@@ -68,6 +78,18 @@ export default function FeedPage({ session, onLogout, onToggleMode }) {
     load();
   }, [load]);
 
+  useEffect(() => {
+    let active = true;
+    api('/auth/rewards', { token })
+      .then((data) => {
+        if (active) setRewards(data);
+      })
+      .catch((err) => {
+        if (active) fail(err);
+      });
+    return () => { active = false; };
+  }, [fail, token]);
+
   // Debounce typing so we don't send a request per keystroke
   useEffect(() => {
     const timer = setTimeout(() => setSearch(query.trim()), 400);
@@ -77,7 +99,8 @@ export default function FeedPage({ session, onLogout, onToggleMode }) {
   const replace = (updated) => setPosts((old) => old.map((p) => (p._id === updated._id ? updated : p)));
 
   const createPost = async (body) => {
-    const post = await api('/posts', { body, token });
+    const { post, rewards: updatedRewards } = await api('/posts', { body, token });
+    setRewards(updatedRewards);
     if (sort === 'latest' && !search) setPosts((old) => [post, ...old]);
     else {
       // Jump back to the newest posts so the new one is visible
@@ -96,7 +119,9 @@ export default function FeedPage({ session, onLogout, onToggleMode }) {
       : [...original.likes, { username: user.username }];
     replace({ ...original, likes, likeCount: likes.length });
     try {
-      replace(await api(`/posts/${id}/like`, { token, method: 'POST' }));
+      const { post, rewards: updatedRewards } = await api(`/posts/${id}/like`, { token, method: 'POST' });
+      replace(post);
+      setRewards(updatedRewards);
     } catch (err) {
       replace(original);
       fail(err);
@@ -105,7 +130,9 @@ export default function FeedPage({ session, onLogout, onToggleMode }) {
 
   const comment = async (id, text) => {
     try {
-      replace(await api(`/posts/${id}/comments`, { token, body: { text } }));
+      const { post, rewards: updatedRewards } = await api(`/posts/${id}/comments`, { token, body: { text } });
+      replace(post);
+      setRewards(updatedRewards);
       return true;
     } catch (err) {
       fail(err);
@@ -124,10 +151,37 @@ export default function FeedPage({ session, onLogout, onToggleMode }) {
         <Container maxWidth="sm" disableGutters>
           <Toolbar sx={{ gap: 1 }}>
             <Typography variant="h5" component="h1" sx={{ fontWeight: 800, flexGrow: 1 }}>Social</Typography>
+            <Chip icon={<Stars />} label={rewards.points} color="warning" size="small"
+              aria-label={`${rewards.points} points`} sx={{ fontWeight: 700 }} />
             <IconButton color="warning" aria-label="Toggle light or dark mode" onClick={onToggleMode}>
               {dark ? <DarkModeOutlined /> : <LightModeOutlined />}
             </IconButton>
-            <UserAvatar name={user.username} size={36} />
+            <IconButton
+              aria-label="Open account menu"
+              aria-controls={accountAnchor ? 'account-menu' : undefined}
+              aria-haspopup="menu"
+              aria-expanded={Boolean(accountAnchor)}
+              onClick={(event) => setAccountAnchor(event.currentTarget)}
+              sx={{ p: 0.25 }}
+            >
+              <UserAvatar name={user.username} size={36} />
+            </IconButton>
+            <Menu
+              id="account-menu"
+              anchorEl={accountAnchor}
+              open={Boolean(accountAnchor)}
+              onClose={() => setAccountAnchor(null)}
+              anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+              transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+            >
+              <MenuItem disabled>@{user.username}</MenuItem>
+              <MenuItem onClick={() => {
+                setAccountAnchor(null);
+                onLogout();
+              }}>
+                Log out
+              </MenuItem>
+            </Menu>
           </Toolbar>
         </Container>
       </AppBar>
@@ -147,7 +201,9 @@ export default function FeedPage({ session, onLogout, onToggleMode }) {
             <Search />
           </IconButton>
           </Stack>
-          <CreatePost onCreate={createPost} onError={fail} inputRef={postInput} />
+          <DailyRewards rewards={rewards} onCreatePost={focusComposer} />
+          <CreatePost onCreate={createPost} onError={fail} inputRef={postInput}
+            firstPostRewarded={rewards.firstPostRewarded} />
           <Stack direction="row" spacing={1} sx={{ overflowX: 'auto' }}>
             {FILTERS.map(([value, label]) => (
               <Chip key={value} label={label} sx={{ height: 44, borderRadius: 999, px: 1, fontWeight: 600 }} color={sort === value ? 'primary' : 'default'} variant="outlined" onClick={() => setSort(value)} />
